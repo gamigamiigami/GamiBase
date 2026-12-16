@@ -3,17 +3,49 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#202d46;font:14px/1.6 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{background:white;border-bottom:1px solid #dde3ed;padding:16px 5%}strong{font-size:21px;letter-spacing:1px}i{display:inline-block;width:11px;height:11px;background:#5255dd;box-shadow:13px 0 #ff8868,0 13px #ffc547,13px 13px #24af9d;margin:0 23px 10px 0;border-radius:2px}main{display:grid;grid-template-columns:310px 1fr;gap:24px;margin:26px auto;width:92%;max-width:1300px}aside,article{background:white;border:1px solid #dee4ee;border-radius:18px;padding:22px;min-width:0}article{align-self:start}h3{font-size:15px;margin:0 0 12px}b{color:#5753ce;margin-right:9px}hr{border:0;border-top:1px solid #e6e9ef;margin:20px 0}button,select,input{font:inherit;color:inherit;border:1px solid #d7ddea;background:white;padding:8px;border-radius:8px;max-width:100%}button,select{cursor:pointer}button{font-weight:600;padding:10px 15px}button:hover,.active,#pick{background:#efeeff;color:#4d44bf;border-color:#aaa5ed}#go{background:#5146cc;color:white;border:none}#pick{width:100%;border-style:dashed}small,p{color:#617087;font-size:12px}p{margin:8px 0 0;overflow-wrap:anywhere}input[type=number]{width:72px}label{display:block}#inks{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px}#inks label{display:flex;align-items:center;gap:5px;font-size:12px}input[type=color]{width:24px;height:24px;padding:1px;border-radius:5px}input[type=checkbox]{accent-color:#5146cc}nav{flex-wrap:wrap}#stage{margin:18px 0;background:radial-gradient(#ccd3df .85px,transparent 1px) 0 0/14px 14px,#f5f7fb;padding:24px;border-radius:12px;display:grid;place-items:center}canvas{display:block;max-width:100%;max-height:60vh;box-shadow:0 5px 18px #23345220}#stats{font-weight:600}#printout{display:none}a{color:#5449bd} @media(max-width:800px){main{display:flex;flex-direction:column}article{width:100%;order:-1;padding:12px}#stage{padding:10px}button{padding:8px}strong{font-size:16px}header small{display:none}}
 @page{size:A4 portrait;margin:0}@media print{header,main{display:none}#printout{display:block}body{background:white}.sheet{width:210mm;height:296mm;break-after:page;display:grid;place-items:center}.sheet:last-child{break-after:auto}.sheet svg{width:210mm;height:296mm}}
 #favorites{margin-top:12px;background:#f5f5fc;padding:11px;border-radius:10px}#favorites .row{margin-top:7px;gap:5px}#favorites button{padding:7px;white-space:nowrap}#favorites select,#favorites input{flex:1;min-width:0}button:disabled{opacity:.5;cursor:default}#ratio{margin-top:10px}#ratioNote{margin-bottom:12px}
+[hidden]{display:none!important}
+@media screen{
+main.setup{display:block;max-width:520px;margin:5vh auto}
+.setup aside{padding:clamp(18px,4vw,34px);box-shadow:0 12px 36px #26375c0d}
+.setup article,.setup #manual,.setup #fitRow,.setup #fitBreak{display:none}
+#intro{text-align:center}h1{font-size:clamp(21px,4vw,28px);margin:18px 0 8px}
+#cover{width:100%;border-radius:12px;box-shadow:none}
+.primary{background:#5146cc;color:white;border:0;padding:13px 20px}
+.primary:hover{background:#4035aa;color:white}
+#start{width:100%;margin-top:22px;font-size:16px}
+#steps{display:flex;gap:6px;margin-bottom:24px}
+#steps span{flex:1;border-top:4px solid #e6e9f3;padding-top:8px;color:#768299;font-size:13px}
+#steps .on{border-color:#5146cc;color:#5146cc;font-weight:bold}
+#actions{margin-top:22px}
+.setup #pick{padding:42px 8px;font-size:18px}
+.setup #inks{gap:10px}.setup #inks input[type=text]{flex:1}
+#thumb{width:100%;height:115px;object-fit:contain;background:#f5f6fa;border-radius:10px;box-shadow:none;margin-bottom:15px}
+#plan{background:#efefff;padding:12px;color:#433c9c;border-radius:9px;margin:12px 0;font-size:13px}
+#sizes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#sizes button{padding:9px 2px}#sizes small{display:block;font-weight:400}
+#total{width:95px}article{position:sticky;top:12px}
+@media(max-width:800px){main:not(.setup){height:calc(100dvh - 90px);gap:10px;margin:10px auto}main:not(.setup) aside{overflow:auto;flex:1}article{position:static}#stage{margin:7px 0}#view{max-height:26vh}article p,article hr{display:none}#stats{font-size:11px;margin-bottom:6px}article button,article select{padding:6px;font-size:12px}}
+}
 </style>
-<header><strong><i></i>モザイク工房</strong><small>A4 縦　／　番号ぬり絵</small><button id=go>印刷・PDF保存</button></header>
-<main><aside><h3><b>01</b>元の画像</h3><input hidden type=file id=file accept="image/*"><button id=pick>＋　画像を選ぶ</button><p id=filename>サンプル画像　富士山と朝日</p><p>画像はこの端末内で処理します。</p><hr>
-<h3><b>02</b>A4用紙の並べ方</h3><div class=row><label>横 <input id=nx type=number min=1 max=30 value=6></label>×<label>縦 <input id=ny type=number min=1 max=30 value=3></label>枚</div>
+<header><strong><i></i>モザイク工房</strong><small>A4 縦　／　番号ぬり絵</small><button hidden id=go>印刷・PDF保存</button></header>
+<main class=setup><aside>
+<section id=intro><canvas id=cover></canvas><h1>みんなで塗る、一枚の絵。</h1>写真やイラストを、番号で塗れる<br>A4のプリントに分けます。<button class=primary id=start>モザイクアートをつくる</button></section>
+<div id=steps hidden><span>1　画像</span><span>2　サイズ</span><span>3　色</span></div>
+<section id=source hidden><h3><b>01</b>元の画像</h3><input hidden type=file id=file accept="image/*"><button id=pick>＋　画像を選ぶ</button><p id=filename>JPEG・PNG など</p><p>画像はこの端末内で処理します。</p></section>
+<section id=layout hidden><h3><b>02</b>枚数とマスの大きさ</h3>
+<canvas id=thumb></canvas>
+<label class=row>希望の合計枚数（A4）<input id=total required type=number min=1 max=900 placeholder="例 30"></label>
+<p>1〜900枚。希望枚数以上で画像の比率に近い配置を探します。</p>
+<div id=plan role=status></div>
+マスの大きさ<div id=sizes></div>
+<div id=manual><hr><h3>用紙の並べ方</h3><div class=row><label>横 <input id=nx type=number min=1 max=30 value=6></label>×<label>縦 <input id=ny type=number min=1 max=30 value=3></label>枚</div>
 <label class=row id=ratio>縦横比固定<select id=lock><option>オフ</option><option>現在の枚数比</option><option>元画像に合わせる</option></select></label><p id=ratioNote></p>
-<label class=row>1枚のマス数<select id=grid><option value=1>9 × 12（20 mm）</option><option selected value=2>18 × 24（10 mm）</option><option value=3>27 × 36（6.67 mm）</option><option value=4>36 × 48（5 mm）</option></select></label><br>
-<label class=row>画像の収め方<select id=fit><option>全体を入れる</option><option>中央で切り抜く</option></select></label><hr>
-<div class=row><h3><b>03</b>使う色</h3><button id=reset>初期化</button></div><section id=favorites><strong style="font-size:14px">★ お気に入り</strong>
+</div><label hidden>1枚のマス数<select id=grid><option value=1>9 × 12（20 mm）</option><option selected value=2>18 × 24（10 mm）</option><option value=3>27 × 36（6.67 mm）</option><option value=4>36 × 48（5 mm）</option></select></label><br id=fitBreak>
+<label class=row id=fitRow>画像の収め方<select id=fit><option>全体を入れる</option><option>中央で切り抜く</option></select></label></section>
+<section id=palette hidden><div class=row><h3><b>03</b>使う色</h3><button id=reset>初期化</button></div><section id=favorites><strong style="font-size:14px">★ お気に入り</strong>
 <div class=row><select id=list aria-label="お気に入り"></select><button id=load>適用</button><button id=del>削除</button></div>
 <div class=row><input id=titleBox placeholder="例：学校の色鉛筆" maxlength=30 aria-label="お気に入り名"><button id=save>保存</button></div>
-<p id=msg role=status>このブラウザに保存します。</p></section><div id=inks></div><p>チェックで使用色を選択。色見本を押すと色を変更できます。色名も編集できます。白は塗りません。</p></aside>
+<p id=msg role=status>このブラウザに保存します。</p></section><div id=inks></div><p>チェックで使用色を選択。色見本を押すと色を変更できます。色名も編集できます。白は塗りません。白以外を1色以上選んでください。</p></section><div class=row hidden id=actions><button id=back>戻る</button><button class=primary id=next>色を選ぶ →</button></div></aside>
 <article><nav><div><button id=full class=active>完成イメージ</button> <button id=page>配布プリント</button></div><label id=lines><input type=checkbox id=split checked> 用紙の境界</label><select id=num hidden></select></nav>
 <div id=stage><canvas id=view></canvas></div><div id=stats></div><p id=hint></p><hr>
 <div class=row><label>印刷範囲　<select id=range><option>すべての用紙</option><option>選択中の1枚</option></select></label><a href="index.html" download="mosaic.html">ツールを保存</a></div>
@@ -34,8 +66,13 @@ poly(5,[0,310],[225,425],[400,390],[600,440],[900,305],[900,600],[0,600])
 poly(6,[0,390],[300,470],[470,440],[680,485],[900,402],[900,600],[0,600])
 poly(5,[0,515],[250,495],[450,550],[680,505],[900,520],[900,600],[0,600])
 const defaults=names.slice();function init(){names.splice(0,12,...defaults);$('inks').innerHTML=names.map((n,i)=>'<label><input type=checkbox checked '+(!i?'disabled':'')+'><input type=color value="#'+colors[i]+'" '+(!i?'disabled':'')+'>'+(i+1)+' <input type=text maxlength=6 style="width:58px;padding:2px" value="'+n+'" '+(!i?'readonly':'')+'></label>').join('');update()}
+let phase=0,chosen=false
 function update(){
-X=+$('nx').value;Y=+$('ny').value;if(![$('nx'),$('ny')].every(e=>e.value&&e.checkValidity()))return
+ if(phase!==4 && phase!==0){validate();return}
+
+if(![$('nx'),$('ny')].every(e=>e.value&&e.checkValidity()))return
+X=+$('nx').value;Y=+$('ny').value
+if(phase===4){$('plan').textContent=summary(X,Y);validate()}
 w=9*$('grid').value;h=w*4/3;W=w*X;H=h*Y
 pal=Array.from($('inks').children,l=>l.children[1].value)
 Array.from($('inks').children,(l,i)=>names[i]=l.lastElementChild.value.replace(/[<>&"]/g,'').trim()||defaults[i]);let rgb=pal.map(s=>s.slice(1).match(/../g).map(x=>parseInt(x,16))),ids=rgb.map((_,i)=>i).filter(i=>$('inks').children[i].firstChild.checked)
@@ -60,14 +97,36 @@ let z=Math.max(1,Math.min(40,Math.ceil(1500/Math.max(W,H))));cvs.width=W*z;cvs.h
 map.forEach((k,i)=>{ctx.fillStyle=pal[k];ctx.fillRect(i%W*z,Math.floor(i/W)*z,z,z)})
 if($('split').checked){ctx.lineWidth=2;ctx.strokeStyle='#23345099';ctx.setLineDash([7,5]);for(let i=0;i<X*Y;i++)ctx.strokeRect(i%X*w*z,Math.floor(i/X)*h*z,w*z,h*z)}}
 $('pick').onclick=()=>$('file').click()
-$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let pic=await createImageBitmap(f);src=pic;if($('lock').selectedIndex===2)syncCount($('nx'));$('filename').textContent=f.name;update()}catch{alert('画像を読み込めません。JPEGまたはPNGでお試しください。')}}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ e.target.value=''
+ $('pick').disabled=true
+ try{
+  const pic=await createImageBitmap(f)
+  if(src.close)src.close()
+  src=pic
+  $('filename').textContent=f.name
+  const t=$('thumb');t.width=320;t.height=Math.max(1,Math.min(240,320*pic.height/pic.width))
+  t.width=Math.min(320,Math.max(1,Math.round(t.height*pic.width/pic.height)))
+  t.getContext('2d').drawImage(pic,0,0,t.width,t.height)
+  if(phase===1)show(2)
+  autoLayout()
+ }catch{alert('画像を読み込めません。JPEGまたはPNGでお試しください。')}
+ finally{$('pick').disabled=false}
+}
 for(let k of ['nx','ny','grid','fit','inks'])$(k).oninput=update
 $('reset').onclick=init;$('split').onchange=$('num').onchange=render
 $('page').onclick=()=>{single=true;render()};$('full').onclick=()=>{single=false;render()}
 $('range').onchange=()=>{if($('range').selectedIndex)$('page').click()}
 $('go').onclick=()=>{for(let k of ['nx','ny'])if(!$(k).value||!$(k).reportValidity())return $(k).focus()
 let start=$('range').selectedIndex?+$('num').value:0,end=$('range').selectedIndex?start+1:X*Y
-if((end-start)*w*h>200000)return alert('一括印刷は20万マスまでです。枚数かマス数を減らしてください。')
+const batch=Math.floor(200000/(w*h))
+if(end-start>batch){
+ const input=prompt('一括印刷の上限を超えるため、最大'+batch+'枚ずつ印刷します。開始番号を入力してください（1〜'+end+'）。次回は印刷した最後の番号の次から指定してください。','1')
+ if(input===null)return
+ if(!Number.isInteger(+input)||+input<1||+input>end)return alert('範囲内の番号を入力してください。')
+ start=+input-1;end=Math.min(end,start+batch)
+}
 $('printout').innerHTML=Array.from({length:end-start},(_,i)=>'<div class="sheet">'+sheet(i+start)+'</div>').join('');window.print()}
 init()
 const fields=[$('nx'),$('ny')],mode=$('lock')
@@ -131,4 +190,63 @@ $('del').onclick=()=>{
  if(commit(next)){box.value='';message('お気に入りから削除しました。')}
 }
 refresh()
+const cover=$('cover')
+cover.width=cvs.width;cover.height=cvs.height
+cover.getContext('2d').drawImage(cvs,0,0)
+function show(n){
+ phase=n
+ document.querySelector('main').classList.toggle('setup',n!==4)
+ for(const [id,k] of Object.entries({intro:0,source:1,layout:2,palette:3})){
+  $(id).hidden=n!==k&&!(n===4&&k>0)
+ }
+ $('steps').hidden=$('actions').hidden=n===0||n===4
+ Array.from($('steps').children,(el,i)=>el.classList.toggle('on',i+1===n))
+ $('next').hidden=n===1
+ $('next').textContent=n===2?'色を選ぶ →':'プレビューを作成'
+ $('go').hidden=n!==4
+ $('pick').textContent=n===4?'画像を変更':'＋　画像を選ぶ'
+ if(n===4)update()
+ validate();window.scrollTo(0,0)
+}
+function validate(){
+ const valid=$('total').checkValidity()&&chosen
+ const hasColor=!!document.querySelector('#inks input:checked:not(:disabled)')
+ $('next').disabled=!valid||(phase===3&&!hasColor)
+ $('go').disabled=!valid||!hasColor
+}
+function summary(x,y){
+ const diff=x*y-Number($('total').value)
+ return '横 '+x+' × 縦 '+y+' ＝ '+x*y+' 枚'+(diff?'（希望より '+(diff>0?'+':'')+diff+' 枚）':'（希望どおり）')+'　完成 '+18*x+' × '+24*y+' cm'
+}
+function autoLayout(){
+ validate()
+ if(!$('total').checkValidity()){$('plan').textContent='1〜900の整数を入力してください。';return}
+ const n=+$('total').value,r=src.width*24/(src.height*18)
+ let score=Infinity,x,y
+ for(let a=1;a<=30;a++)for(let b=1;b<=30;b++){
+  if(a*b<n)continue
+  const loss=Math.abs(Math.log(a/b/r))+1.3*(a*b-n)/n
+  if(loss<score-1e-9||Math.abs(loss-score)<1e-9&&a*b<x*y){score=loss;x=a;y=b}
+ }
+ mode.selectedIndex=0
+ fields.forEach((f,i)=>{f.min=f.step=1;f.value=i?y:x})
+ $('ratioNote').textContent='合計枚数を変更すると自動配置に戻ります。'
+ $('plan').textContent=summary(x,y)
+ update()
+}
+$('total').oninput=autoLayout
+$('start').onclick=()=>show(1)
+$('back').onclick=()=>show(phase-1)
+$('next').onclick=()=>show(phase+1)
+;['大','中','小','極小'].forEach((name,i)=>{
+ const btn=document.createElement('button')
+ btn.innerHTML=name+'　'+['20','10','6.67','5'][i]+' mm<small>1枚 '+9*(i+1)+' × '+12*(i+1)+' マス</small>'
+ btn.onclick=()=>{
+  chosen=true;$('grid').selectedIndex=i
+  for(const e of $('sizes').children){e.classList.toggle('active',e===btn);e.setAttribute('aria-pressed',e===btn)}
+  update()
+ }
+ $('sizes').append(btn)
+})
+show(0)
 </script></html>
