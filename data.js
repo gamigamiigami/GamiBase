@@ -252,6 +252,13 @@ const SITE_DATA = [
   // ==== 教育ツール ====
   {
     category: "tool",
+    title: "モザイク工房",
+    description: "写真やイラストから、みんなで塗って貼り合わせる番号入りのA4プリントを作成。色や枚数を選んで完成図も確認できます。",
+    url: "./tools/mosaic/index.html",
+    emoji: "🎨",
+  },
+  {
+    category: "tool",
     title: "席替え屋さん",
     description: "席替え・班分け・座席表印刷までできる先生向けツール。個人情報を扱うためダウンロード推奨。",
     url: "./tools/sekigae/index.html",

@@ -1,0 +1,134 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>モザイク工房</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#202d46;font:14px/1.6 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{background:white;border-bottom:1px solid #dde3ed;padding:16px 5%}strong{font-size:21px;letter-spacing:1px}i{display:inline-block;width:11px;height:11px;background:#5255dd;box-shadow:13px 0 #ff8868,0 13px #ffc547,13px 13px #24af9d;margin:0 23px 10px 0;border-radius:2px}main{display:grid;grid-template-columns:310px 1fr;gap:24px;margin:26px auto;width:92%;max-width:1300px}aside,article{background:white;border:1px solid #dee4ee;border-radius:18px;padding:22px;min-width:0}article{align-self:start}h3{font-size:15px;margin:0 0 12px}b{color:#5753ce;margin-right:9px}hr{border:0;border-top:1px solid #e6e9ef;margin:20px 0}button,select,input{font:inherit;color:inherit;border:1px solid #d7ddea;background:white;padding:8px;border-radius:8px;max-width:100%}button,select{cursor:pointer}button{font-weight:600;padding:10px 15px}button:hover,.active,#pick{background:#efeeff;color:#4d44bf;border-color:#aaa5ed}#go{background:#5146cc;color:white;border:none}#pick{width:100%;border-style:dashed}small,p{color:#617087;font-size:12px}p{margin:8px 0 0;overflow-wrap:anywhere}input[type=number]{width:72px}label{display:block}#inks{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px}#inks label{display:flex;align-items:center;gap:5px;font-size:12px}input[type=color]{width:24px;height:24px;padding:1px;border-radius:5px}input[type=checkbox]{accent-color:#5146cc}nav{flex-wrap:wrap}#stage{margin:18px 0;background:radial-gradient(#ccd3df .85px,transparent 1px) 0 0/14px 14px,#f5f7fb;padding:24px;border-radius:12px;display:grid;place-items:center}canvas{display:block;max-width:100%;max-height:60vh;box-shadow:0 5px 18px #23345220}#stats{font-weight:600}#printout{display:none}a{color:#5449bd} @media(max-width:800px){main{display:flex;flex-direction:column}article{width:100%;order:-1;padding:12px}#stage{padding:10px}button{padding:8px}strong{font-size:16px}header small{display:none}}
+@page{size:A4 portrait;margin:0}@media print{header,main{display:none}#printout{display:block}body{background:white}.sheet{width:210mm;height:296mm;break-after:page;display:grid;place-items:center}.sheet:last-child{break-after:auto}.sheet svg{width:210mm;height:296mm}}
+#favorites{margin-top:12px;background:#f5f5fc;padding:11px;border-radius:10px}#favorites .row{margin-top:7px;gap:5px}#favorites button{padding:7px;white-space:nowrap}#favorites select,#favorites input{flex:1;min-width:0}button:disabled{opacity:.5;cursor:default}#ratio{margin-top:10px}#ratioNote{margin-bottom:12px}
+</style>
+<header><strong><i></i>モザイク工房</strong><small>A4 縦　／　番号ぬり絵</small><button id=go>印刷・PDF保存</button></header>
+<main><aside><h3><b>01</b>元の画像</h3><input hidden type=file id=file accept="image/*"><button id=pick>＋　画像を選ぶ</button><p id=filename>サンプル画像　富士山と朝日</p><p>画像はこの端末内で処理します。</p><hr>
+<h3><b>02</b>A4用紙の並べ方</h3><div class=row><label>横 <input id=nx type=number min=1 max=30 value=6></label>×<label>縦 <input id=ny type=number min=1 max=30 value=3></label>枚</div>
+<label class=row id=ratio>縦横比固定<select id=lock><option>オフ</option><option>現在の枚数比</option><option>元画像に合わせる</option></select></label><p id=ratioNote></p>
+<label class=row>1枚のマス数<select id=grid><option value=1>9 × 12（20 mm）</option><option selected value=2>18 × 24（10 mm）</option><option value=3>27 × 36（6.67 mm）</option><option value=4>36 × 48（5 mm）</option></select></label><br>
+<label class=row>画像の収め方<select id=fit><option>全体を入れる</option><option>中央で切り抜く</option></select></label><hr>
+<div class=row><h3><b>03</b>使う色</h3><button id=reset>初期化</button></div><section id=favorites><strong style="font-size:14px">★ お気に入り</strong>
+<div class=row><select id=list aria-label="お気に入り"></select><button id=load>適用</button><button id=del>削除</button></div>
+<div class=row><input id=titleBox placeholder="例：学校の色鉛筆" maxlength=30 aria-label="お気に入り名"><button id=save>保存</button></div>
+<p id=msg role=status>このブラウザに保存します。</p></section><div id=inks></div><p>チェックで使用色を選択。色見本を押すと色を変更できます。色名も編集できます。白は塗りません。</p></aside>
+<article><nav><div><button id=full class=active>完成イメージ</button> <button id=page>配布プリント</button></div><label id=lines><input type=checkbox id=split checked> 用紙の境界</label><select id=num hidden></select></nav>
+<div id=stage><canvas id=view></canvas></div><div id=stats></div><p id=hint></p><hr>
+<div class=row><label>印刷範囲　<select id=range><option>すべての用紙</option><option>選択中の1枚</option></select></label><a href="index.html" download="mosaic.html">ツールを保存</a></div>
+<p>印刷設定は A4・縦・倍率100%・余白なし・ヘッダーとフッターなし。外枠で切り、番号順に左上から右へ並べて裏面をテープで留めます。</p></article></main><div id=printout></div>
+<script>
+const $=id=>document.getElementById(id), cvs=$('view'),ctx=cvs.getContext('2d'),names='白 黒 赤 オレンジ 黄 緑 黄緑 水色 青 紫 ピンク 茶'.split(' '),colors='ffffff 202339 ef4542 ff923e ffda51 178878 94cf51 84d7f7 3266c7 7952af ff98b1 985632'.split(' ')
+let src=document.createElement('canvas'),single=false,X,Y,w,h,W,H,map,pal,serial=0
+src.width=900;src.height=600
+let c=src.getContext('2d')
+function poly(k,...pts){c.fillStyle='#'+colors[k];c.beginPath();for(let p of pts)c.lineTo(...p);c.fill()}
+c.fillStyle='#84d7f7';c.fillRect(0,0,900,600)
+c.fillStyle='#ef4542';c.beginPath();c.arc(660,155,99,0,7);c.fill()
+for(let [x,y] of [[100,105],[750,270],[230,205]]){c.fillStyle='white';for(let j=0;j<3;j++)c.fillRect(x+j*30,y-j*14,160-j*60,20)}
+poly(8,[0,480],[270,318],[400,150],[488,150],[635,330],[900,490])
+poly(0,[319,255],[400,150],[488,150],[575,257],[508,225],[485,275],[440,213],[391,263],[378,231])
+poly(1,[488,150],[635,330],[900,490],[565,490],[508,300],[541,344])
+poly(5,[0,310],[225,425],[400,390],[600,440],[900,305],[900,600],[0,600])
+poly(6,[0,390],[300,470],[470,440],[680,485],[900,402],[900,600],[0,600])
+poly(5,[0,515],[250,495],[450,550],[680,505],[900,520],[900,600],[0,600])
+const defaults=names.slice();function init(){names.splice(0,12,...defaults);$('inks').innerHTML=names.map((n,i)=>'<label><input type=checkbox checked '+(!i?'disabled':'')+'><input type=color value="#'+colors[i]+'" '+(!i?'disabled':'')+'>'+(i+1)+' <input type=text maxlength=6 style="width:58px;padding:2px" value="'+n+'" '+(!i?'readonly':'')+'></label>').join('');update()}
+function update(){
+X=+$('nx').value;Y=+$('ny').value;if(![$('nx'),$('ny')].every(e=>e.value&&e.checkValidity()))return
+w=9*$('grid').value;h=w*4/3;W=w*X;H=h*Y
+pal=Array.from($('inks').children,l=>l.children[1].value)
+Array.from($('inks').children,(l,i)=>names[i]=l.lastElementChild.value.replace(/[<>&"]/g,'').trim()||defaults[i]);let rgb=pal.map(s=>s.slice(1).match(/../g).map(x=>parseInt(x,16))),ids=rgb.map((_,i)=>i).filter(i=>$('inks').children[i].firstChild.checked)
+let a=document.createElement('canvas');a.width=W;a.height=H;let t=a.getContext('2d'),s=($('fit').selectedIndex?Math.max:Math.min)(W/src.width,H/src.height),u=s*src.width,v=s*src.height
+t.fillStyle='white';t.fillRect(0,0,W,H);t.imageSmoothingQuality='high';t.drawImage(src,(W-u)/2,(H-v)/2,u,v)
+let d=t.getImageData(0,0,W,H).data;map=new Uint8Array(W*H)
+for(let j=0;j<map.length;j++){let best=Infinity;for(let i of ids){let [r,g,b]=rgb[i],dist=2*(r-d[j*4])**2+3*(g-d[j*4+1])**2+(b-d[j*4+2])**2;if(dist<best){best=dist;map[j]=i}}}
+let old=$('num').selectedIndex;$('num').replaceChildren(...Array.from({length:X*Y},(_,i)=>new Option('No. '+(i+1),i)));$('num').selectedIndex=Math.max(0,Math.min(old,X*Y-1))
+$('stats').textContent=X*Y+' 枚　｜　横 '+W+' × 縦 '+H+' マス　｜　完成 '+X*18+' × '+Y*24+' cm'
+render()}
+function sheet(n){
+let x=n%X,y=Math.floor(n/X),m=180/w,used=new Set(),body='',path=''
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){let k=map[(y*h+j)*W+x*w+i];used.add(k);body+='<text x="'+(15+m*(i+.5))+'" y="'+(27+m*(j+.5)+Math.min(5,m*.4)*.35)+'">'+(k+1)+'</text>'}
+for(let i=0;i<=w;i++)path+='M'+(15+i*m)+' 27v240'
+for(let i=0;i<=h;i++)path+='M15 '+(27+i*m)+'h180'
+return '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1480" viewBox="0 0 210 296" font-family="sans-serif"><rect width="210" height="296" fill="white"/><g font-size="4"><text x="15" y="14">▲ 上　 No. '+(n+1)+' / '+X*Y+'　　上から '+(y+1)+' 段目・左から '+(x+1)+' 枚目</text><text x="135" y="14">名前 ____________________</text><text x="15" y="22" font-size="3.3">番号の色で塗ろう。1 は白のまま。切る前に裏面に No. を書こう。</text></g><path d="'+path+'" fill="none" stroke="#555" stroke-width=".16"/><g text-anchor="middle" fill="#777" font-size="'+Math.min(5,m*.4)+'">'+body+'</g>'+Array.from(used).sort((a,b)=>a-b).map((k,i)=>'<g transform="translate('+(15+30*(i%6))+' '+(272+8*Math.floor(i/6))+')"><rect width="4" height="4" fill="'+pal[k]+'" stroke="black" stroke-width=".15"/><text x="5" y="3.4" font-size="3.2">'+(k+1)+' '+names[k]+'</text></g>').join('')+'</svg>'}
+function render(){
+let id=++serial;$('num').hidden=!single;$('lines').style.display=single?'none':'';$('full').classList.toggle('active',!single);$('page').classList.toggle('active',single)
+$('hint').textContent=single?'この用紙で使う色だけを下部に表示します。':'境界線で囲まれた範囲がA4用紙1枚分です。'
+if(single){let im=new Image();im.onload=()=>{if(serial===id){cvs.width=1050;cvs.height=1480;ctx.drawImage(im,0,0)}};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sheet(+$('num').value));return}
+let z=Math.max(1,Math.min(40,Math.ceil(1500/Math.max(W,H))));cvs.width=W*z;cvs.height=H*z
+map.forEach((k,i)=>{ctx.fillStyle=pal[k];ctx.fillRect(i%W*z,Math.floor(i/W)*z,z,z)})
+if($('split').checked){ctx.lineWidth=2;ctx.strokeStyle='#23345099';ctx.setLineDash([7,5]);for(let i=0;i<X*Y;i++)ctx.strokeRect(i%X*w*z,Math.floor(i/X)*h*z,w*z,h*z)}}
+$('pick').onclick=()=>$('file').click()
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let pic=await createImageBitmap(f);src=pic;if($('lock').selectedIndex===2)syncCount($('nx'));$('filename').textContent=f.name;update()}catch{alert('画像を読み込めません。JPEGまたはPNGでお試しください。')}}
+for(let k of ['nx','ny','grid','fit','inks'])$(k).oninput=update
+$('reset').onclick=init;$('split').onchange=$('num').onchange=render
+$('page').onclick=()=>{single=true;render()};$('full').onclick=()=>{single=false;render()}
+$('range').onchange=()=>{if($('range').selectedIndex)$('page').click()}
+$('go').onclick=()=>{for(let k of ['nx','ny'])if(!$(k).value||!$(k).reportValidity())return $(k).focus()
+let start=$('range').selectedIndex?+$('num').value:0,end=$('range').selectedIndex?start+1:X*Y
+if((end-start)*w*h>200000)return alert('一括印刷は20万マスまでです。枚数かマス数を減らしてください。')
+$('printout').innerHTML=Array.from({length:end-start},(_,i)=>'<div class="sheet">'+sheet(i+start)+'</div>').join('');window.print()}
+init()
+const fields=[$('nx'),$('ny')],mode=$('lock')
+let units=[1,1]
+function syncCount(field){
+ const i=fields.indexOf(field),other=fields[1-i],v=+field.value
+ if(!mode.selectedIndex||!Number.isInteger(v)||v<1||v>30)return
+ if(mode.selectedIndex===1){
+  const factor=Math.min(Math.floor(30/Math.max(...units)),Math.max(1,Math.round(v/units[i])))
+  fields.forEach((f,j)=>f.value=factor*units[j])
+ }else{
+  const r=src.width*24/(src.height*18),target=i?v*r:v/r
+  other.value=Math.min(30,Math.max(1,Math.round(target)))
+  $('ratioNote').textContent='塗る部分の寸法を基準に、各方向1〜30枚の範囲で近い整数に調整します。'
+ }
+}
+mode.onchange=()=>{
+ const gcd=(a,b)=>b?gcd(b,a%b):a
+ const g=gcd(X,Y)
+ units=[X/g,Y/g]
+ fields.forEach((f,i)=>{f.value=i?Y:X;f.step=mode.selectedIndex===1?units[i]:1;f.min=f.step})
+ $('ratioNote').textContent=mode.selectedIndex===1?'横 '+units[0]+'：縦 '+units[1]+' の整数倍に入力確定時に調整します。':''
+ syncCount(fields[0]);update()
+}
+for(const f of fields){
+ f.oninput=()=>{if(mode.selectedIndex===1)return;syncCount(f);update()}
+ f.onchange=()=>{syncCount(f);update()}
+ f.onkeydown=e=>{if(e.key==='Enter')f.blur()}
+}
+const key='mosaic.palettes.v1',list=$('list'),box=$('titleBox'),message=t=>$('msg').textContent=t
+let sets=new Map()
+try{sets=new Map(JSON.parse(localStorage.getItem(key)||'[]'))}catch{message('保存データを読み込めません。')}
+function refresh(name){
+ list.replaceChildren(...Array.from(sets.keys(),n=>new Option(n,n)))
+ if(!sets.size)list.add(new Option('未登録',''))
+ if(name)list.value=name
+ list.disabled=$('load').disabled=$('del').disabled=!sets.size
+}
+function commit(next,name){
+ try{localStorage.setItem(key,JSON.stringify([...next]))}catch{message('保存できません。ブラウザの保存設定をご確認ください。');return false}
+ sets=next;refresh(name);return true
+}
+$('save').onclick=()=>{
+ const name=box.value.trim()
+ if(!name){message('お気に入り名を入力してください。');box.focus();return}
+ if(sets.has(name)&&!confirm('「'+name+'」を上書きしますか？'))return
+ const data=Array.from($('inks').children,l=>[l.firstChild.checked,l.children[1].value,l.lastElementChild.value])
+ if(commit(new Map(sets).set(name,data),name))message('「'+name+'」を保存しました。')
+}
+$('load').onclick=()=>{
+ sets.get(list.value).forEach(([on,color,label],i)=>{
+  if(!i)return
+  const l=$('inks').children[i]
+  l.firstChild.checked=on;l.children[1].value=color;l.lastElementChild.value=label
+ })
+ box.value=list.value;update();message('「'+list.value+'」を適用しました。')
+}
+$('del').onclick=()=>{
+ if(!confirm('「'+list.value+'」を削除しますか？'))return
+ const next=new Map(sets);next.delete(list.value)
+ if(commit(next)){box.value='';message('お気に入りから削除しました。')}
+}
+refresh()
+</script></html>
