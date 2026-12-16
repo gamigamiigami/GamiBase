@@ -26,6 +26,20 @@ main.setup{display:block;max-width:520px;margin:5vh auto}
 #total{width:95px}article{position:sticky;top:12px}
 @media(max-width:800px){main:not(.setup){height:calc(100dvh - 90px);gap:10px;margin:10px auto}main:not(.setup) aside{overflow:auto;flex:1}article{position:static}#stage{margin:7px 0}#view{max-height:26vh}article p,article hr{display:none}#stats{font-size:11px;margin-bottom:6px}article button,article select{padding:6px;font-size:12px}}
 }
+#measure{width:100%;margin:10px 0;color:#5146cc}
+#paperDialog{width:min(1100px,100%);max-width:100%;max-height:100dvh;height:96dvh;border:0;border-radius:14px;color:inherit;padding:0}
+#paperDialog::backdrop{background:#14223c99}
+#paperDialog[open]{display:flex;flex-direction:column}
+#bar{padding:12px 16px;overflow:auto;max-height:55%;flex-shrink:0}
+#bar .row{flex-wrap:wrap;gap:6px}
+#bar button,#bar select{padding:6px 9px}
+#bar summary{cursor:pointer;color:#5146cc;margin-top:6px}
+#scrollPaper{background:#dce2ed;overflow:auto;flex:1;padding:14px;overscroll-behavior:contain}
+#paper{margin:auto;background:white;box-shadow:0 3px 12px #17244235;display:grid;align-items:center}
+#paper svg{display:block;width:100%;height:auto}
+#rule{border:solid #5146cc;border-width:0 2px 2px;height:12px;margin:10px 0}
+#scale{width:220px;max-width:50%;padding:0}
+@media print{#paperDialog[open]{display:none}#paperDialog::backdrop{background:none}}
 </style>
 <header><strong><i></i>モザイク工房</strong><small>A4 縦　／　番号ぬり絵</small><button hidden id=go>印刷・PDF保存</button></header>
 <main class=setup><aside>
@@ -37,7 +51,7 @@ main.setup{display:block;max-width:520px;margin:5vh auto}
 <label class=row>希望の合計枚数（A4）<input id=total required type=number min=1 max=900 placeholder="例 30"></label>
 <p>1〜900枚。希望枚数以上で画像の比率に近い配置を探します。</p>
 <div id=plan role=status></div>
-マスの大きさ<div id=sizes></div>
+マスの大きさ<div id=sizes></div><button id=measure>📏 A4実寸プレビュー</button>
 <div id=manual><hr><h3>用紙の並べ方</h3><div class=row><label>横 <input id=nx type=number min=1 max=30 value=6></label>×<label>縦 <input id=ny type=number min=1 max=30 value=3></label>枚</div>
 <label class=row id=ratio>縦横比固定<select id=lock><option>オフ</option><option>現在の枚数比</option><option>元画像に合わせる</option></select></label><p id=ratioNote></p>
 </div><label hidden>1枚のマス数<select id=grid><option value=1>9 × 12（20 mm）</option><option selected value=2>18 × 24（10 mm）</option><option value=3>27 × 36（6.67 mm）</option><option value=4>36 × 48（5 mm）</option></select></label><br id=fitBreak>
@@ -46,10 +60,17 @@ main.setup{display:block;max-width:520px;margin:5vh auto}
 <div class=row><select id=list aria-label="お気に入り"></select><button id=load>適用</button><button id=del>削除</button></div>
 <div class=row><input id=titleBox placeholder="例：学校の色鉛筆" maxlength=30 aria-label="お気に入り名"><button id=save>保存</button></div>
 <p id=msg role=status>このブラウザに保存します。</p></section><div id=inks></div><p>チェックで使用色を選択。色見本を押すと色を変更できます。色名も編集できます。白は塗りません。白以外を1色以上選んでください。</p></section><div class=row hidden id=actions><button id=back>戻る</button><button class=primary id=next>色を選ぶ →</button></div></aside>
-<article><nav><div><button id=full class=active>完成イメージ</button> <button id=page>配布プリント</button></div><label id=lines><input type=checkbox id=split checked> 用紙の境界</label><select id=num hidden></select></nav>
+<article><nav><div><button id=full class=active>完成イメージ</button> <button id=page>配布プリント</button></div><label id=lines><input type=checkbox id=split checked> 用紙の境界</label><select id=num hidden></select><button id=seePaper>A4実寸</button></nav>
 <div id=stage><canvas id=view></canvas></div><div id=stats></div><p id=hint></p><hr>
 <div class=row><label>印刷範囲　<select id=range><option>すべての用紙</option><option>選択中の1枚</option></select></label><a href="index.html" download="mosaic.html">ツールを保存</a></div>
-<p>印刷設定は A4・縦・倍率100%・余白なし・ヘッダーとフッターなし。外枠で切り、番号順に左上から右へ並べて裏面をテープで留めます。</p></article></main><div id=printout></div>
+<p>印刷設定は A4・縦・倍率100%・余白なし・ヘッダーとフッターなし。外枠で切り、番号順に左上から右へ並べて裏面をテープで留めます。</p></article></main><dialog id=paperDialog aria-label="A4実寸プレビュー"><div id=bar>
+<div class=row><strong style="font-size:16px">A4実寸プレビュー</strong><button id=closePaper>閉じる</button></div>
+<div class=row><select id=paperSize aria-label="マスの大きさ"><option>大 20 mm</option><option>中 10 mm</option><option>小 約6.67 mm</option><option>極小 5 mm</option></select><span id=paperInfo></span><button id=applySize class=primary>この大きさにする</button></div>
+<details id=adjust><summary>定規で実寸に合わせる（初回・画面や倍率を変えたとき）</summary>
+<p>下の線が定規でちょうど5 cmになるように調整してください。印刷サイズは変わりません。</p>
+<div id=rule></div><div class=row><input id=scale aria-label="表示倍率" type=range min=25 max=300 step=0.1 value=100><output id=percent></output><button id=normal>100%に戻す</button></div></details>
+<p>用紙 210 × 297 mm　｜　上下左右にスクロールできます。</p></div>
+<div id=scrollPaper tabindex=0><div id=paper></div></div></dialog><div id=printout></div>
 <script>
 const $=id=>document.getElementById(id), cvs=$('view'),ctx=cvs.getContext('2d'),names='白 黒 赤 オレンジ 黄 緑 黄緑 水色 青 紫 ピンク 茶'.split(' '),colors='ffffff 202339 ef4542 ff923e ffda51 178878 94cf51 84d7f7 3266c7 7952af ff98b1 985632'.split(' ')
 let src=document.createElement('canvas'),single=false,X,Y,w,h,W,H,map,pal,serial=0
@@ -83,12 +104,12 @@ for(let j=0;j<map.length;j++){let best=Infinity;for(let i of ids){let [r,g,b]=rg
 let old=$('num').selectedIndex;$('num').replaceChildren(...Array.from({length:X*Y},(_,i)=>new Option('No. '+(i+1),i)));$('num').selectedIndex=Math.max(0,Math.min(old,X*Y-1))
 $('stats').textContent=X*Y+' 枚　｜　横 '+W+' × 縦 '+H+' マス　｜　完成 '+X*18+' × '+Y*24+' cm'
 render()}
-function sheet(n){
+function sheet(n,sample=false,w=9*Number($('grid').value),h=w*4/3){
 let x=n%X,y=Math.floor(n/X),m=180/w,used=new Set(),body='',path=''
-for(let j=0;j<h;j++)for(let i=0;i<w;i++){let k=map[(y*h+j)*W+x*w+i];used.add(k);body+='<text x="'+(15+m*(i+.5))+'" y="'+(27+m*(j+.5)+Math.min(5,m*.4)*.35)+'">'+(k+1)+'</text>'}
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){let k=sample?(Math.floor(i/3)+Math.floor(j/3))%12:map[(y*h+j)*W+x*w+i];used.add(k);body+='<text x="'+(15+m*(i+.5))+'" y="'+(27+m*(j+.5)+Math.min(5,m*.4)*.35)+'">'+(k+1)+'</text>'}
 for(let i=0;i<=w;i++)path+='M'+(15+i*m)+' 27v240'
 for(let i=0;i<=h;i++)path+='M15 '+(27+i*m)+'h180'
-return '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1480" viewBox="0 0 210 296" font-family="sans-serif"><rect width="210" height="296" fill="white"/><g font-size="4"><text x="15" y="14">▲ 上　 No. '+(n+1)+' / '+X*Y+'　　上から '+(y+1)+' 段目・左から '+(x+1)+' 枚目</text><text x="135" y="14">名前 ____________________</text><text x="15" y="22" font-size="3.3">番号の色で塗ろう。1 は白のまま。切る前に裏面に No. を書こう。</text></g><path d="'+path+'" fill="none" stroke="#555" stroke-width=".16"/><g text-anchor="middle" fill="#777" font-size="'+Math.min(5,m*.4)+'">'+body+'</g>'+Array.from(used).sort((a,b)=>a-b).map((k,i)=>'<g transform="translate('+(15+30*(i%6))+' '+(272+8*Math.floor(i/6))+')"><rect width="4" height="4" fill="'+pal[k]+'" stroke="black" stroke-width=".15"/><text x="5" y="3.4" font-size="3.2">'+(k+1)+' '+names[k]+'</text></g>').join('')+'</svg>'}
+return '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1480" viewBox="0 0 210 296" font-family="sans-serif"><rect width="210" height="296" fill="white"/><g font-size="4"><text x="15" y="14">▲ 上　 No. '+(n+1)+' / '+(sample?1:X*Y)+'　　上から '+(y+1)+' 段目・左から '+(x+1)+' 枚目</text><text x="135" y="14">名前 ____________________</text><text x="15" y="22" font-size="3.3">番号の色で塗ろう。1 は白のまま。切る前に裏面に No. を書こう。</text></g><path d="'+path+'" fill="none" stroke="#555" stroke-width=".16"/><g text-anchor="middle" fill="#777" font-size="'+Math.min(5,m*.4)+'">'+body+'</g>'+Array.from(used).sort((a,b)=>a-b).map((k,i)=>'<g transform="translate('+(15+30*(i%6))+' '+(272+8*Math.floor(i/6))+')"><rect width="4" height="4" fill="'+(sample?'#'+colors[k]:pal[k])+'" stroke="black" stroke-width=".15"/><text x="5" y="3.4" font-size="3.2">'+(k+1)+' '+names[k]+'</text></g>').join('')+'</svg>'}
 function render(){
 let id=++serial;$('num').hidden=!single;$('lines').style.display=single?'none':'';$('full').classList.toggle('active',!single);$('page').classList.toggle('active',single)
 $('hint').textContent=single?'この用紙で使う色だけを下部に表示します。':'境界線で囲まれた範囲がA4用紙1枚分です。'
@@ -249,4 +270,38 @@ $('next').onclick=()=>show(phase+1)
  $('sizes').append(btn)
 })
 show(0)
+const dlg=$('paperDialog'),scale=$('scale'),size=$('paperSize')
+function rescale(){
+ const factor=scale.value/100
+ $('paper').style.width=210*factor+'mm'
+ $('paper').style.height=297*factor+'mm'
+ $('rule').style.width=50*factor+'mm'
+ $('percent').textContent=scale.value+'%'
+}
+function paintPaper(){
+ const d=size.selectedIndex+1,sample=phase!==4||size.selectedIndex!==$('grid').selectedIndex
+ $('paperInfo').textContent=(sample?'見本':'配布用 No. '+(1+$('num').selectedIndex))+'　'+9*d+' × '+12*d+' マス'
+ $('paper').innerHTML=sheet(sample?0:+$('num').value,sample,9*d,12*d)
+ $('applySize').textContent=sample&&phase===4?'適用して配布用を表示':'この大きさにする'
+}
+function openPaper(){
+ let saved
+ try{saved=localStorage.getItem('mosaic.scale.'+devicePixelRatio)}catch{}
+ scale.value=saved||100
+ $('adjust').open=!saved
+ size.selectedIndex=$('grid').selectedIndex
+ rescale();paintPaper();dlg.showModal()
+ $('scrollPaper').scrollTo(0,0)
+}
+$('measure').onclick=$('seePaper').onclick=openPaper
+$('closePaper').onclick=()=>dlg.close()
+size.onchange=paintPaper
+scale.oninput=()=>{rescale();try{localStorage.setItem('mosaic.scale.'+devicePixelRatio,scale.value)}catch{}}
+$('normal').onclick=()=>{scale.value=100;scale.oninput()}
+$('applySize').onclick=()=>{
+ const changed=size.selectedIndex!==$('grid').selectedIndex
+ $('sizes').children[size.selectedIndex].click()
+ if(phase===4&&changed)paintPaper()
+ else dlg.close()
+}
 </script></html>
